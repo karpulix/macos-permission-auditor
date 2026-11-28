@@ -1,0 +1,15 @@
+// Code signing for local builds.
+//
+// Default: ad-hoc ("Sign to Run Locally") — builds on any Mac, no Apple account needed.
+// Caveat: an ad-hoc signature changes on every build, so macOS forgets the Full Disk Access
+// grant after each rebuild. To keep FDA across rebuilds, sign with a stable identity:
+// copy Signing.local.xcconfig.example to Signing.local.xcconfig (git-ignored) and fill it in.
+//
+// Release builds are re-signed by scripts/release.sh with the project's self-signed identity.
+
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = -
+DEVELOPMENT_TEAM =
+PROVISIONING_PROFILE_SPECIFIER =
+
+#include? "Signing.local.xcconfig"

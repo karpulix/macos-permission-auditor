@@ -1,0 +1,6 @@
+// Copy to Signing.local.xcconfig (git-ignored) and set a stable identity.
+// List the identities you have:  security find-identity -v -p codesigning
+// Pin by SHA-1 to avoid ambiguity between certificates with similar names.
+
+CODE_SIGN_IDENTITY = 0123456789ABCDEF0123456789ABCDEF01234567
+DEVELOPMENT_TEAM = ABCDE12345

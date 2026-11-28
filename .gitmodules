@@ -1,0 +1,4 @@
+[submodule "packaging/homebrew-tools"]
+	path = packaging/homebrew-tools
+	url = https://github.com/karpulix/homebrew-tools.git
+	branch = main
