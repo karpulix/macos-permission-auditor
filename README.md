@@ -62,7 +62,7 @@ What this means in practice:
   survives `brew upgrade`.
 - You can verify a build's signature:
   ```sh
-  codesign -dv --verbose=2 /Applications/PermissionsAuditor.app   # Authority=Permissions Auditor (self-signed)
+  codesign -dv --verbose=2 /Applications/PermissionsAuditor.app   # Authority=Permissions Auditor Release Signing (self-signed)
   ```
 
 ## First launch: Full Disk Access

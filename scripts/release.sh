@@ -12,7 +12,7 @@
 #   5. Commit the cask to packaging/homebrew-tools (the tap), push it, bump the submodule pointer.
 #
 # Environment:
-#   PA_SIGN_IDENTITY  signing identity name or SHA-1 (default "Permissions Auditor (self-signed)")
+#   PA_SIGN_IDENTITY  signing identity name or SHA-1 (default "Permissions Auditor Release Signing (self-signed)")
 #   PA_SIGN_KEYCHAIN  keychain holding it (default: the normal keychain search list)
 #
 # One-time setup: scripts/create-signing-identity.sh, `gh auth login`, and
@@ -28,7 +28,7 @@ CASK_TOKEN="permissions-auditor"
 TAP_DIR="packaging/homebrew-tools"
 CASK_TEMPLATE="packaging/$CASK_TOKEN.rb.in"
 ENTITLEMENTS="PermissionsAuditor/App/PermissionsAuditor.entitlements"
-SIGN_IDENTITY="${PA_SIGN_IDENTITY:-Permissions Auditor (self-signed)}"
+SIGN_IDENTITY="${PA_SIGN_IDENTITY:-Permissions Auditor Release Signing (self-signed)}"
 SIGN_KEYCHAIN="${PA_SIGN_KEYCHAIN:-}"
 
 die()  { printf '\033[31merror:\033[0m %s\n' "$*" >&2; exit 1; }

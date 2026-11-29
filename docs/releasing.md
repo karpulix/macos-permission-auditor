@@ -52,11 +52,11 @@ gh auth login
 # 2. The tap submodule (needs push access to karpulix/homebrew-tools)
 git submodule update --init
 
-# 3. The signing identity — creates "Permissions Auditor (self-signed)" in the login keychain
+# 3. The signing identity — creates "Permissions Auditor Release Signing (self-signed)" in the login keychain
 scripts/create-signing-identity.sh
 ```
 
-Then back up the identity: Keychain Access → My Certificates → *Permissions Auditor (self-signed)* →
+Then back up the identity: Keychain Access → My Certificates → *Permissions Auditor Release Signing (self-signed)* →
 Export… → `.p12` with a strong password → store it in your password manager. On another machine,
 import that `.p12` instead of creating a new identity (a new one would have a different SHA-1).
 
