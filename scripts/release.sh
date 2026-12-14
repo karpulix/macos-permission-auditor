@@ -175,7 +175,8 @@ Or download \`$APP_NAME-$VERSION.zip\` below, move the app to \`/Applications\` 
 xattr -dr com.apple.quarantine /Applications/$APP_NAME.app
 \`\`\`
 
-Requires macOS 26 Tahoe or later. Signed with the project's self-signed certificate (not notarized) —
+Requires macOS 26 Tahoe. macOS 27 is not supported: it no longer lets apps read the per-user
+privacy database, so there the app only shows a screen explaining this. Signed with the project's self-signed certificate (not notarized) —
 see [About signing](https://github.com/$REPO#about-signing-and-gatekeeper).
 
 EOF

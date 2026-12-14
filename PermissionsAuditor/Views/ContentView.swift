@@ -7,16 +7,21 @@ struct ContentView: View {
 
     var body: some View {
         Group {
-            if store.fdaGranted {
+            if !SupportedOS.isSupported {
+                // macOS 27+: the per-user TCC.db is unreadable, so don't show a half-empty list.
+                UnsupportedOSView()
+            } else if store.fdaGranted {
                 mainView
             } else {
                 OnboardingView { await store.refresh() }
             }
         }
-        .task { await store.refresh() }
+        .task {
+            if SupportedOS.isSupported { await store.refresh() }
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             // Light auto-refresh on window focus (LOGIC §7.6).
-            if store.fdaGranted && !store.isLoading {
+            if SupportedOS.isSupported && store.fdaGranted && !store.isLoading {
                 Task { await store.refresh() }
             }
         }
@@ -30,6 +35,7 @@ struct ContentView: View {
                 .navigationSplitViewColumnWidth(min: 230, ideal: 270, max: 360)
         } detail: {
             content
+                .safeAreaInset(edge: .top, spacing: 0) { sourceErrorBanner }
                 .navigationTitle(Bundle.main.displayName)
                 .searchable(text: $store.searchText, placement: .toolbar, prompt: "Search apps")
                 .toolbar { toolbarContent }
@@ -80,6 +86,35 @@ struct ContentView: View {
                      : "No apps match the current filter.")
             }
             .safeAreaInset(edge: .bottom) { statusBar }
+        }
+    }
+
+    /// Shown when one of the TCC databases could not be read, so missing grants never look
+    /// like "no grants" (LOGIC §2).
+    @ViewBuilder
+    private var sourceErrorBanner: some View {
+        if !store.sourceErrors.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(store.sourceErrors.keys.sorted { $0.rawValue < $1.rawValue }, id: \.self) { source in
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Could not read the \(source.label.lowercased()) TCC database — its permissions are missing from this list.")
+                                .fontWeight(.medium)
+                            Text(store.sourceErrors[source] ?? "")
+                                .foregroundStyle(.secondary)
+                                .textSelection(.enabled)
+                        }
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                    }
+                }
+            }
+            .font(.caption)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(.orange.opacity(0.12))
         }
     }
 

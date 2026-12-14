@@ -32,6 +32,16 @@ TCC (Transparency, Consent & Control) хранит гранты в SQLite-баз
 | Системная | `/Library/Application Support/com.apple.TCC/TCC.db` | Full Disk Access, Accessibility, Screen Recording, Input Monitoring, Developer Tools… |
 
 Читаем **обе** и объединяем результат.
+> **macOS 27 не поддерживается.** При обновлении пользовательская база переезжает в
+> `/private/var/containers/Data/ProtectedSystem/<UUID>/Data/Library/Application Support/com.apple.TCC/TCC.db` —
+> контейнер, который читает только система. Full Disk Access его не открывает: проверено на сборках
+> приложения с подписью Apple Development и самоподписанной, а также на `/usr/bin/sqlite3` от Apple,
+> запущенном из Terminal.app с Full Disk Access, — везде `authorization denied`. Закрытый API
+> `TCCAccessCopyInformation` тоже ничего не отдаёт, публичного API для списка пользовательских грантов
+> нет. В [release notes](https://developer.apple.com/documentation/macos-release-notes/macos-27-release-notes),
+> раздел TCC → Deprecations, Apple пишет: *"Apps can no longer access the local TCC database directly."*
+> Старой папки `~/Library/...` после обновления нет (а копия, если бы осталась, была бы устаревшей),
+> поэтому на macOS 27 приложение показывает экран «не поддерживается» (`UnsupportedOSView`) и ничего не читает.
 
 > Оба файла защищены: без Full Disk Access обращение даёт `Operation not permitted` / `authorization denied`. См. §8.
 

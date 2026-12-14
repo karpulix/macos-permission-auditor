@@ -15,6 +15,17 @@
 | Пользовательская | `~/Library/Application Support/com.apple.TCC/TCC.db` | Камера, Микрофон, Контакты, Календарь, Фото, Геолокация, Automation… |
 | Системная | `/Library/Application Support/com.apple.TCC/TCC.db` | Full Disk Access, Accessibility, Screen Recording, Input Monitoring… |
 
+> **macOS 27 не поддерживается.** При обновлении пользовательская база переезжает в
+> `/private/var/containers/Data/ProtectedSystem/<UUID>/Data/Library/Application Support/com.apple.TCC/TCC.db` —
+> контейнер, который читает только система. Full Disk Access его не открывает: проверено на сборках
+> приложения с подписью Apple Development и самоподписанной, а также на `/usr/bin/sqlite3` от Apple,
+> запущенном из Terminal.app с Full Disk Access, — везде `authorization denied`. Закрытый API
+> `TCCAccessCopyInformation` тоже ничего не отдаёт, публичного API для списка пользовательских грантов
+> нет. В [release notes](https://developer.apple.com/documentation/macos-release-notes/macos-27-release-notes),
+> раздел TCC → Deprecations, Apple пишет: *"Apps can no longer access the local TCC database directly."*
+> Старой папки `~/Library/...` после обновления нет (а копия, если бы осталась, была бы устаревшей),
+> поэтому на macOS 27 приложение показывает экран «не поддерживается» (`UnsupportedOSView`) и ничего не читает.
+
 Мы читаем **обе** и объединяем.
 
 ### Колонки `access`, которые нам важны

@@ -16,6 +16,16 @@ The decisions live in SQLite databases called **`TCC.db`**, in the **`access`** 
 | System | `/Library/Application Support/com.apple.TCC/TCC.db` | Full Disk Access, Accessibility, Screen Recording, Input Monitoring… |
 
 We read **both** and merge them.
+> **macOS 27 is not supported.** The upgrade moves the per-user database to
+> `/private/var/containers/Data/ProtectedSystem/<UUID>/Data/Library/Application Support/com.apple.TCC/TCC.db`,
+> a container that only the system can read. Full Disk Access does not open it — tested with this app's
+> Apple Development and self-signed builds and with Apple's own `/usr/bin/sqlite3` run from Terminal.app
+> with Full Disk Access: all get `authorization denied`. The private `TCCAccessCopyInformation` API
+> returns nothing either, and there is no public API to list per-user grants. Apple's
+> [release notes](https://developer.apple.com/documentation/macos-release-notes/macos-27-release-notes),
+> TCC → Deprecations: *"Apps can no longer access the local TCC database directly."* The old
+> `~/Library/...` folder is gone after the upgrade (a copy left there would be stale), so on macOS 27 the
+> app shows an "isn't supported" screen (`UnsupportedOSView`) and reads nothing.
 
 ### `access` columns that matter to us
 

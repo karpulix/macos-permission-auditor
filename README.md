@@ -7,7 +7,13 @@ and lets you **revoke** them or **clean up** leftovers from apps you have alread
 Think of it as *System Settings → Privacy & Security*, but with every app and every permission on a
 single screen, with filters, search, export and batch actions.
 
-> Requires **macOS 26 Tahoe** or later. Built with SwiftUI and Liquid Glass.
+> Requires **macOS 26 Tahoe**. Built with SwiftUI and Liquid Glass.
+>
+> **macOS 27 is not supported.** Apple moved the per-user privacy database into a container that only
+> the system can read — Full Disk Access no longer opens it, and there is no public API to list those
+> permissions ([release notes](https://developer.apple.com/documentation/macos-release-notes/macos-27-release-notes):
+> *"Apps can no longer access the local TCC database directly."*). On macOS 27 the app shows a screen
+> explaining this instead of a half-empty list.
 
 ## Features
 
@@ -91,7 +97,7 @@ Details: [docs/10-revocation.md](docs/10-revocation.md).
 
 ## Build from source
 
-Requirements: macOS 26+, Xcode 26+, [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+Requirements: macOS 26 to build and run (on macOS 27 it builds, but only shows the unsupported screen), Xcode 26+, [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```sh
 brew install xcodegen

@@ -9,6 +9,8 @@ struct TCCReadResult {
 
 /// Reads grants from the user and system TCC.db files.
 enum TCCReader {
+    /// Per-user DB. macOS 27 moved it into a protected container nothing but the system can
+    /// read, which is why the app refuses to run there (see UnsupportedOSView).
     static var userDBPath: String {
         FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Application Support/com.apple.TCC/TCC.db")
@@ -24,7 +26,7 @@ enum TCCReader {
             do {
                 result.grants += try read(path: path, source: source)
             } catch {
-                result.errors[source] = String(describing: error)
+                result.errors[source] = "\(path): \(error.localizedDescription)"
             }
         }
         return result
@@ -40,15 +42,21 @@ enum TCCReader {
 
         // Copy main DB (throws EPERM here when FDA is missing) + sidecar WAL/SHM.
         let dbCopy = tmpDir.appendingPathComponent("TCC.db")
-        try fm.copyItem(at: URL(fileURLWithPath: path), to: dbCopy)
+        try copyBytes(from: path, to: dbCopy)
         for suffix in ["-wal", "-shm"] {
-            let side = URL(fileURLWithPath: path + suffix)
-            if fm.fileExists(atPath: side.path) {
-                try? fm.copyItem(at: side, to: tmpDir.appendingPathComponent("TCC.db" + suffix))
+            if fm.fileExists(atPath: path + suffix) {
+                try? copyBytes(from: path + suffix, to: tmpDir.appendingPathComponent("TCC.db" + suffix))
             }
         }
 
-        let db = try SQLiteDB(readOnlyPath: dbCopy.path)
+        // Parse in a separate function so the connection and statement are closed when it
+        // returns — before the `defer` above deletes the copy. Deleting an open SQLite file
+        // logs "vnode unlinked while in use".
+        return try parse(dbPath: dbCopy.path, source: source)
+    }
+
+    private static func parse(dbPath: String, source: TCCSource) throws -> [PermissionGrant] {
+        let db = try SQLiteDB(readOnlyPath: dbPath)
         let present = Set(db.columns(of: "access"))
         guard present.contains("service"), present.contains("client") else {
             return [] // unexpected schema
@@ -100,5 +108,13 @@ enum TCCReader {
             ))
         }
         return grants
+    }
+
+    /// Copy file contents only. `FileManager.copyItem` first tries an APFS clone, which the
+    /// kernel's System Policy denies for TCC.db even with Full Disk Access ("deny file-clone"
+    /// in the log) before falling back to a plain copy; reading the bytes skips that.
+    private static func copyBytes(from path: String, to dest: URL) throws {
+        let data = try Data(contentsOf: URL(fileURLWithPath: path))
+        try data.write(to: dest)
     }
 }

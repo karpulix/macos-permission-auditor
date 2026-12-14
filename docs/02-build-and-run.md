@@ -2,7 +2,9 @@
 
 ## What you need
 
-- **macOS 26 (Tahoe)** or later — required for Liquid Glass and system-level APIs.
+- **macOS 26 (Tahoe)** — required for Liquid Glass and system-level APIs. On macOS 27 the app builds and
+  launches, but shows only the "isn't supported" screen: the per-user TCC.db can't be read there (see
+  [TCC concepts](04-tcc-concepts.md)).
 - **Xcode 26** or later (provides the Swift compiler and the SDK).
 - **XcodeGen** — generates the `.xcodeproj` from the plain-text `project.yml`:
   ```sh
